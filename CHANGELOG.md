@@ -1,0 +1,11 @@
+# Changelog
+
+One entry per saved workflow export, newest first. Dates come from the build notes and test logs; see the README for how this history was reconstructed.
+
+## 2026-11-26 - Chat-only routing (routing-v1)
+
+- First MASTER ALFRED workflow: a chat trigger, a "Decide route" code node, a switch, three model calls and a "Format reply" node.
+- Six ordered rules: (1) confidential topics (money, cards, banks, taxes, passwords and codes, health, identity, crypto, in English and Spanish) always go to Gemini, even if another model was requested; (2) an `@gemini`, `@ai` or `@deepseek` prefix forces that model; (3) X topics go to the X-topics model; (4) Google, calendar, voice and text-message topics go to Gemini; (5) Facebook, Instagram and Meta topics get "not connected yet" and no model; (6) everything else goes to DeepSeek as the cheap default.
+- All model calls go through one internal LiteLLM gateway using model aliases. No fallback: if a model fails, the reply says so.
+- Every reply ends with a short tag naming the model and the reason for the route.
+- Tested offline against 31 example messages; all passed.
