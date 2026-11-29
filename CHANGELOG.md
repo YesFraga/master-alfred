@@ -2,6 +2,13 @@
 
 One entry per saved workflow export, newest first. Dates come from the build notes and test logs; see the README for how this history was reconstructed.
 
+## 2026-11-29 - WhatsApp front door, receive only (whatsapp-inbound-v1)
+
+- Adds the WhatsApp Cloud API webhook: answers Meta's one-time verification request and receives messages.
+- Checks the HMAC signature on every incoming message, written in plain JavaScript so it needs no extra n8n settings. It fails closed: until the signing value is set, every message is dropped.
+- Ignores delivery and read receipts, and keeps only messages from the owner's own number.
+- Sends nothing back. Every run is visible in n8n's execution list, which acts as the log.
+
 ## 2026-11-26 - Chat-only routing (routing-v1)
 
 - First MASTER ALFRED workflow: a chat trigger, a "Decide route" code node, a switch, three model calls and a "Format reply" node.

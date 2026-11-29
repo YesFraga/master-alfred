@@ -1,0 +1,366 @@
+{
+  "name": "WhatsApp inbound v1 (MASTER ALFRED)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "<WEBHOOK_PATH>",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "id-0013",
+      "name": "WhatsApp verify (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "id-0014",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "id-0015",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "PASTE_VERIFY_TOKEN_HERE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "id-0016",
+      "name": "Verify token OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "id": "id-0017",
+      "name": "Send challenge (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Forbidden",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "id": "id-0018",
+      "name": "Reject (403)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "<WEBHOOK_PATH>",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true,
+          "responseCode": 200
+        }
+      },
+      "id": "id-0019",
+      "name": "WhatsApp messages (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Check Meta signature (X-Hub-Signature-256) =====\n// Meta signs every POST with HMAC-SHA256 of the RAW body, keyed with the app secret.\n// Pure JavaScript (no require('crypto')), so it works without NODE_FUNCTION_ALLOW_BUILTIN.\n// Fails closed: until the app secret placeholder is replaced, every message is dropped.\nconst APP_SECRET = 'PASTE_APP_SECRET';\n\nfunction sha256(bytes) {\n  const K = new Uint32Array([\n    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,\n    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,\n    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,\n    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,\n    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,\n    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,\n    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,\n    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);\n  const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);\n  const len = bytes.length;\n  const total = (((len + 9) + 63) >> 6) << 6;\n  const m = new Uint8Array(total);\n  m.set(bytes); m[len] = 0x80;\n  const bitLen = len * 8;\n  const dv = new DataView(m.buffer);\n  dv.setUint32(total - 8, Math.floor(bitLen / 0x100000000));\n  dv.setUint32(total - 4, bitLen >>> 0);\n  const W = new Uint32Array(64);\n  const rotr = (x, n) => (x >>> n) | (x << (32 - n));\n  for (let off = 0; off < total; off += 64) {\n    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4);\n    for (let i = 16; i < 64; i++) {\n      const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);\n      const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);\n      W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;\n    }\n    let [a, b, c, d, e, f, g, h] = H;\n    for (let i = 0; i < 64; i++) {\n      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);\n      const ch = (e & f) ^ (~e & g);\n      const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;\n      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);\n      const maj = (a & b) ^ (a & c) ^ (b & c);\n      const t2 = (S0 + maj) >>> 0;\n      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;\n    }\n    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;\n  }\n  const out = new Uint8Array(32);\n  const odv = new DataView(out.buffer);\n  for (let i = 0; i < 8; i++) odv.setUint32(i * 4, H[i]);\n  return out;\n}\nfunction utf8(s) { return new TextEncoder().encode(s); }\nfunction hmacSha256Hex(keyBytes, msgBytes) {\n  let key = keyBytes.length > 64 ? sha256(keyBytes) : keyBytes;\n  const k = new Uint8Array(64); k.set(key);\n  const ipad = new Uint8Array(64 + msgBytes.length);\n  const opadKey = new Uint8Array(64 + 32);\n  for (let i = 0; i < 64; i++) { ipad[i] = k[i] ^ 0x36; opadKey[i] = k[i] ^ 0x5c; }\n  ipad.set(msgBytes, 64);\n  opadKey.set(sha256(ipad), 64);\n  return Array.from(sha256(opadKey), b => b.toString(16).padStart(2, '0')).join('');\n}\nfunction safeEqual(a, b) {\n  if (a.length !== b.length) return false;\n  let r = 0;\n  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return r === 0;\n}\n\nconst results = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const item = items[i];\n  const headers = item.json.headers || {};\n  const given = String(headers['x-hub-signature-256'] || '').trim().toLowerCase();\n  let sig_ok = false;\n  let sig_reason = '';\n  let raw = null;\n  try {\n    if (item.binary && item.binary.data) {\n      raw = new Uint8Array(await this.helpers.getBinaryDataBuffer(i, 'data'));\n    }\n  } catch (e) {\n    raw = null;\n    sig_reason = 'could not read raw body: ' + e.message;\n  }\n  if (APP_SECRET === 'PASTE' + '_APP_SECRET' || !APP_SECRET) {\n    sig_reason = 'app secret not set yet (replace PASTE_APP_SECRET)';\n  } else if (!given.startsWith('sha256=')) {\n    sig_reason = 'missing X-Hub-Signature-256 header';\n  } else if (!raw) {\n    sig_reason = sig_reason || 'raw body missing (turn on Raw Body in the POST webhook options)';\n  } else {\n    const expected = 'sha256=' + hmacSha256Hex(utf8(APP_SECRET), raw);\n    sig_ok = safeEqual(expected, given);\n    sig_reason = sig_ok ? 'valid' : 'signature mismatch';\n  }\n  let body = item.json.body;\n  if ((!body || typeof body !== 'object' || !body.entry) && raw) {\n    try { body = JSON.parse(new TextDecoder().decode(raw)); } catch (e) { body = item.json.body; }\n  }\n  // Pass on only what the next steps need; the raw body (binary) is not carried forward.\n  results.push({ json: { sig_ok, sig_reason, body } });\n}\nreturn results;\n"
+      },
+      "id": "id-0020",
+      "name": "Check signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "id-0021",
+              "leftValue": "={{ $json.sig_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "id-0022",
+      "name": "Signature valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "id-0023",
+      "name": "Dropped: bad signature",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Extract WhatsApp message(s) =====\n// Reads body.entry[].changes[].value. Status-only callbacks (sent/delivered/read)\n// have no \"messages\" and are dropped here, so they stop at this node.\nconst out = [];\nfor (const item of $input.all()) {\n  const body = item.json.body || {};\n  for (const entry of (body.entry || [])) {\n    for (const change of (entry.changes || [])) {\n      const value = change.value || {};\n      const messages = value.messages || [];\n      if (!messages.length) continue; // status-only callback\n      const contacts = value.contacts || [];\n      for (const msg of messages) {\n        const contact = contacts.find(c => c.wa_id === msg.from) || contacts[0] || {};\n        const ts = Number(msg.timestamp || 0);\n        out.push({ json: {\n          from: String(msg.from || ''),\n          message_id: msg.id || '',\n          type: msg.type || '',\n          text: msg.text && typeof msg.text.body === 'string' ? msg.text.body : null,\n          timestamp: msg.timestamp || '',\n          received_at: ts ? new Date(ts * 1000).toISOString() : '',\n          profile_name: (contact.profile && contact.profile.name) || '',\n          phone_number_id: (value.metadata && value.metadata.phone_number_id) || '',\n          field: change.field || ''\n        } });\n      }\n    }\n  }\n}\nreturn out;\n"
+      },
+      "id": "id-0024",
+      "name": "Extract message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "id-0025",
+              "leftValue": "={{ $json.from }}",
+              "rightValue": "PASTE_OWNER_WA_NUMBER",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "id-0026",
+      "name": "Only owner",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "id-0027",
+      "name": "Next: route to ALFRED (v2)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "width": 760,
+        "height": 340,
+        "content": "## WhatsApp inbound v1 (MASTER ALFRED)\nVerify + receive + log only. **No replies are sent.**\n\nReplace 3 placeholders before publishing:\n1. **Verify token OK?** → `PASTE_VERIFY_TOKEN_HERE` (from a password manager; same value typed in Meta)\n2. **Only owner** → `PASTE_OWNER_WA_NUMBER` (digits only, country code, no +, e.g. 1XXXXXXXXXX)\n3. **Check signature** code → `PASTE_APP_SECRET` (Meta app secret, from a password manager)\n\nUntil #3 is set, every POST is dropped at **Dropped: bad signature** (fails closed).\nMeta Callback URL: <WEBHOOK_URL> · Webhook field: messages\nEvery run shows in Executions (that is the log)."
+      },
+      "id": "id-0028",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -400
+      ]
+    }
+  ],
+  "connections": {
+    "WhatsApp verify (GET)": {
+      "main": [
+        [
+          {
+            "node": "Verify token OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify token OK?": {
+      "main": [
+        [
+          {
+            "node": "Send challenge (200)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject (403)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp messages (POST)": {
+      "main": [
+        [
+          {
+            "node": "Check signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check signature": {
+      "main": [
+        [
+          {
+            "node": "Signature valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature valid?": {
+      "main": [
+        [
+          {
+            "node": "Extract message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dropped: bad signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract message": {
+      "main": [
+        [
+          {
+            "node": "Only owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only owner": {
+      "main": [
+        [
+          {
+            "node": "Next: route to ALFRED (v2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": [],
+  "staticData": null
+}
