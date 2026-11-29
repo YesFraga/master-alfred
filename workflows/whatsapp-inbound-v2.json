@@ -1,0 +1,841 @@
+{
+  "name": "WhatsApp inbound v2 (MASTER ALFRED)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "<WEBHOOK_PATH>",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "id-0029",
+      "name": "WhatsApp verify (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "id-0014",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "id-0015",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "PASTE_VERIFY_TOKEN_HERE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "id-0030",
+      "name": "Verify token OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "id": "id-0031",
+      "name": "Send challenge (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Forbidden",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      },
+      "id": "id-0032",
+      "name": "Reject (403)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "<WEBHOOK_PATH>",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true,
+          "responseCode": 200
+        }
+      },
+      "id": "id-0033",
+      "name": "WhatsApp messages (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Check Meta signature (X-Hub-Signature-256) =====\n// Meta signs every POST with HMAC-SHA256 of the RAW body, keyed with the app secret.\n// Pure JavaScript (no require('crypto')), so it works without NODE_FUNCTION_ALLOW_BUILTIN.\n// Fails closed: until the app secret placeholder is replaced, every message is dropped.\nconst APP_SECRET = 'PASTE_APP_SECRET';\n\nfunction sha256(bytes) {\n  const K = new Uint32Array([\n    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,\n    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,\n    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,\n    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,\n    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,\n    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,\n    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,\n    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);\n  const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);\n  const len = bytes.length;\n  const total = (((len + 9) + 63) >> 6) << 6;\n  const m = new Uint8Array(total);\n  m.set(bytes); m[len] = 0x80;\n  const bitLen = len * 8;\n  const dv = new DataView(m.buffer);\n  dv.setUint32(total - 8, Math.floor(bitLen / 0x100000000));\n  dv.setUint32(total - 4, bitLen >>> 0);\n  const W = new Uint32Array(64);\n  const rotr = (x, n) => (x >>> n) | (x << (32 - n));\n  for (let off = 0; off < total; off += 64) {\n    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4);\n    for (let i = 16; i < 64; i++) {\n      const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);\n      const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);\n      W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;\n    }\n    let [a, b, c, d, e, f, g, h] = H;\n    for (let i = 0; i < 64; i++) {\n      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);\n      const ch = (e & f) ^ (~e & g);\n      const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;\n      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);\n      const maj = (a & b) ^ (a & c) ^ (b & c);\n      const t2 = (S0 + maj) >>> 0;\n      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;\n    }\n    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;\n  }\n  const out = new Uint8Array(32);\n  const odv = new DataView(out.buffer);\n  for (let i = 0; i < 8; i++) odv.setUint32(i * 4, H[i]);\n  return out;\n}\nfunction utf8(s) { return new TextEncoder().encode(s); }\nfunction hmacSha256Hex(keyBytes, msgBytes) {\n  let key = keyBytes.length > 64 ? sha256(keyBytes) : keyBytes;\n  const k = new Uint8Array(64); k.set(key);\n  const ipad = new Uint8Array(64 + msgBytes.length);\n  const opadKey = new Uint8Array(64 + 32);\n  for (let i = 0; i < 64; i++) { ipad[i] = k[i] ^ 0x36; opadKey[i] = k[i] ^ 0x5c; }\n  ipad.set(msgBytes, 64);\n  opadKey.set(sha256(ipad), 64);\n  return Array.from(sha256(opadKey), b => b.toString(16).padStart(2, '0')).join('');\n}\nfunction safeEqual(a, b) {\n  if (a.length !== b.length) return false;\n  let r = 0;\n  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return r === 0;\n}\n\nconst results = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const item = items[i];\n  const headers = item.json.headers || {};\n  const given = String(headers['x-hub-signature-256'] || '').trim().toLowerCase();\n  let sig_ok = false;\n  let sig_reason = '';\n  let raw = null;\n  try {\n    if (item.binary && item.binary.data) {\n      raw = new Uint8Array(await this.helpers.getBinaryDataBuffer(i, 'data'));\n    }\n  } catch (e) {\n    raw = null;\n    sig_reason = 'could not read raw body: ' + e.message;\n  }\n  if (APP_SECRET === 'PASTE' + '_APP_SECRET' || !APP_SECRET) {\n    sig_reason = 'app secret not set yet (replace PASTE_APP_SECRET)';\n  } else if (!given.startsWith('sha256=')) {\n    sig_reason = 'missing X-Hub-Signature-256 header';\n  } else if (!raw) {\n    sig_reason = sig_reason || 'raw body missing (turn on Raw Body in the POST webhook options)';\n  } else {\n    const expected = 'sha256=' + hmacSha256Hex(utf8(APP_SECRET), raw);\n    sig_ok = safeEqual(expected, given);\n    sig_reason = sig_ok ? 'valid' : 'signature mismatch';\n  }\n  let body = item.json.body;\n  if ((!body || typeof body !== 'object' || !body.entry) && raw) {\n    try { body = JSON.parse(new TextDecoder().decode(raw)); } catch (e) { body = item.json.body; }\n  }\n  // Pass on only what the next steps need; the raw body (binary) is not carried forward.\n  results.push({ json: { sig_ok, sig_reason, body } });\n}\nreturn results;\n"
+      },
+      "id": "id-0034",
+      "name": "Check signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "id-0021",
+              "leftValue": "={{ $json.sig_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "id-0035",
+      "name": "Signature valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "id-0036",
+      "name": "Dropped: bad signature",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Extract WhatsApp message(s) =====\n// Reads body.entry[].changes[].value. Status-only callbacks (sent/delivered/read)\n// have no \"messages\" and are dropped here, so they stop at this node.\nconst out = [];\nfor (const item of $input.all()) {\n  const body = item.json.body || {};\n  for (const entry of (body.entry || [])) {\n    for (const change of (entry.changes || [])) {\n      const value = change.value || {};\n      const messages = value.messages || [];\n      if (!messages.length) continue; // status-only callback\n      const contacts = value.contacts || [];\n      for (const msg of messages) {\n        const contact = contacts.find(c => c.wa_id === msg.from) || contacts[0] || {};\n        const ts = Number(msg.timestamp || 0);\n        out.push({ json: {\n          from: String(msg.from || ''),\n          message_id: msg.id || '',\n          type: msg.type || '',\n          text: msg.text && typeof msg.text.body === 'string' ? msg.text.body : null,\n          timestamp: msg.timestamp || '',\n          received_at: ts ? new Date(ts * 1000).toISOString() : '',\n          profile_name: (contact.profile && contact.profile.name) || '',\n          phone_number_id: (value.metadata && value.metadata.phone_number_id) || '',\n          field: change.field || ''\n        } });\n      }\n    }\n  }\n}\nreturn out;\n"
+      },
+      "id": "id-0037",
+      "name": "Extract message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "id-0025",
+              "leftValue": "={{ $json.from }}",
+              "rightValue": "PASTE_OWNER_WA_NUMBER",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "id-0038",
+      "name": "Only owner",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "id-0039",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "text",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "id-0040",
+      "name": "Text message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Hands the WhatsApp text to the routing code (same input shape as the chat page).\nconst m = $input.first().json;\nreturn [{ json: { chatInput: String(m.text || ''), sessionId: 'wa-' + m.from } }];"
+      },
+      "id": "id-0041",
+      "name": "Prepare text for ALFRED",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== MASTER ALFRED routing rules v1 (chat only, no actions) =====\n// Order: 1 confidential -> Gemini (always, even with @deepseek)\n//        2 forced prefix (@gemini / @ai / @deepseek)\n//        3 X/Twitter -> AI   4 Google/voice/texts -> Gemini\n//        5 Facebook/Instagram/Meta -> no model   6 everything else -> DeepSeek\nconst LABELS = { gemini: 'Gemini', ai: 'AI', deepseek: 'DeepSeek', meta: 'no AI (Meta not connected)' };\n\nfunction norm(s) {\n  return String(s || '')\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '') // contraseña -> contrasena, médico -> medico\n    .toLowerCase();\n}\n\n// Word-boundary patterns, matched on accent-free lowercase text.\nconst CONFIDENTIAL = []; // REDACTED in this public copy: sensitive-topic keyword patterns, English and Spanish\nconst X_RULES = []; // REDACTED in this public copy: X-topic keyword patterns\nconst GOOGLE_RULES = []; // REDACTED in this public copy: Google/voice/text keyword patterns\nconst META_RULES = []; // REDACTED in this public copy: Meta-product keyword patterns\n\nfunction compile(list) {\n  return list.map(p => new RegExp('(^|[^a-z0-9])(' + p + ')(?![a-z0-9])', 'i'));\n}\nconst RX = { conf: compile(CONFIDENTIAL), x: compile(X_RULES), google: compile(GOOGLE_RULES), meta: compile(META_RULES) };\nfunction firstHit(list, text) {\n  for (const rx of list) { const m = text.match(rx); if (m) return m[2]; }\n  return null;\n}\n\nfunction decideRoute(rawText) {\n  const original = String(rawText || '');\n  let text = original;\n  let forced = null;\n  const pm = text.match(/^\\s*@(gemini|ai|deepseek)\\b[\\s:,.-]*/i);\n  if (pm) { forced = pm[1].toLowerCase(); text = text.slice(pm[0].length); }\n  const t = norm(text);\n\n  // 1. Confidential first, always wins (never DeepSeek, even when forced).\n  const conf = firstHit(RX.conf, t);\n  if (conf) {\n    const note = forced && forced !== 'gemini' ? ` (@${forced} ignored)` : '';\n    return { route: 'gemini', label: LABELS.gemini, reason: `confidential topic \"${conf}\"${note}`, text, forced };\n  }\n  // 2. Forced prefix.\n  if (forced) return { route: forced, label: LABELS[forced], reason: `forced with @${forced}`, text, forced };\n  // 3. X / Twitter -> AI.\n  const x = firstHit(RX.x, t);\n  if (x) return { route: 'ai', label: LABELS.ai, reason: `X topic \"${x}\"`, text, forced };\n  // 4. Google / voice / texts -> Gemini.\n  const g = firstHit(RX.google, t);\n  if (g) return { route: 'gemini', label: LABELS.gemini, reason: `Google/voice/text topic \"${g}\"`, text, forced };\n  // 5. Facebook / Instagram / Meta -> no model.\n  const m = firstHit(RX.meta, t);\n  if (m) return { route: 'meta', label: LABELS.meta, reason: `Meta topic \"${m}\"`, text, forced };\n  // 6. Default.\n  return { route: 'deepseek', label: LABELS.deepseek, reason: 'default (cheap)', text, forced };\n}\n\n// ===== n8n Code node part =====\nconst SYSTEM_PROMPT = '<SYSTEM_PROMPT redacted: short instruction to be a brief, honest, bilingual chat-only assistant that never invents facts>';\n\nconst input = $input.first().json;\nconst chatInput = String(input.chatInput ?? '');\nconst r = decideRoute(chatInput);\nconst userText = r.text && r.text.trim() ? r.text : chatInput;\n\nreturn [{\n  json: {\n    route: r.route,\n    label: r.label,\n    reason: r.reason,\n    sessionId: input.sessionId,\n    chatInput,\n    messages: [\n      { role: 'system', content: SYSTEM_PROMPT },\n      { role: 'user', content: userText }\n    ]\n  }\n}];\n"
+      },
+      "id": "id-0042",
+      "name": "Decide route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "id-0003",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "gemini",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gemini"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "id-0004",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "ai",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AI"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "id-0005",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "deepseek",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "DeepSeek"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "id-0006",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "meta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Meta (not connected)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "id-0043",
+      "name": "Route to AI",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1920,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://<LLM_GATEWAY>/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gemini-flash', messages: $json.messages }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "id-0044",
+      "name": "Ask Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        -100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "<CREDENTIAL_LLM_GATEWAY>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://<LLM_GATEWAY>/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'ai', messages: $json.messages }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "id-0045",
+      "name": "Ask AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        60
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "<CREDENTIAL_LLM_GATEWAY>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://<LLM_GATEWAY>/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'deepseek', messages: $json.messages }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "id-0046",
+      "name": "Ask DeepSeek",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "<CREDENTIAL_LLM_GATEWAY>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds the chat reply: { output: answer + routing tag }. No fallback to another AI.\nconst r = $('Decide route').first().json;\nif (r.route === 'meta') {\n  return [{ json: { output: 'Facebook and Instagram (Meta AI) are not connected yet.\\n\\n(not sent to any AI — ' + r.reason + ')' } }];\n}\nconst res = $input.first().json || {};\nlet tag = 'answered by';\nlet answer = res.choices && res.choices[0] && res.choices[0].message ? res.choices[0].message.content : '';\nif (!answer || !String(answer).trim()) {\n  let err = res.error ? (res.error.message || res.error) : (res.message || 'no answer came back');\n  err = String(typeof err === 'object' ? JSON.stringify(err) : err).slice(0, 300);\n  tag = 'tried';\n  answer = r.label + ' did not answer this time (no other AI was tried). Error: ' + err;\n}\nreturn [{ json: { output: String(answer).trim() + '\\n\\n(' + tag + ' ' + r.label + ' — ' + r.reason + ')' } }];\n"
+      },
+      "id": "id-0047",
+      "name": "Format reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { output: 'Solo texto por ahora. / Text only for now.' } }];"
+      },
+      "id": "id-0048",
+      "name": "Text only note",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/<PHONE_NUMBER_ID>/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: $('Only owner').first().json.from, type: 'text', text: { preview_url: false, body: String($json.output || '').slice(0, 4096) } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "id-0049",
+      "name": "Send WhatsApp reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2660,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "<CREDENTIAL_WHATSAPP>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/<PHONE_NUMBER_ID>/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', status: 'read', message_id: $json.message_id }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "id-0050",
+      "name": "Mark as read",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        -20
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "<CREDENTIAL_WHATSAPP>"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "width": 900,
+        "height": 420,
+        "content": "## WhatsApp inbound v2 (MASTER ALFRED)\nReceives your WhatsApp text, asks ALFRED (same routing rules as the chat page) and replies on WhatsApp.\n\n**Replace 3 placeholders** (same as v1):\n1. **Verify token OK?** → `PASTE_VERIFY_TOKEN_HERE`\n2. **Only owner** → `PASTE_OWNER_WA_NUMBER`\n3. **Check signature** code → `PASTE_APP_SECRET`\n\n**Pick 2 credentials:** Ask Gemini / Ask AI / Ask DeepSeek → **<CREDENTIAL_LLM_GATEWAY>**; Send WhatsApp reply / Mark as read → **<CREDENTIAL_WHATSAPP>**.\n\nOnly text is answered; other types get 'Solo texto por ahora / Text only for now'. Confidential topics never go to DeepSeek. No fallback between AIs. If sending fails, the run fails and shows in Executions (no retries, no loops)."
+      },
+      "id": "id-0051",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -460
+      ]
+    }
+  ],
+  "connections": {
+    "WhatsApp verify (GET)": {
+      "main": [
+        [
+          {
+            "node": "Verify token OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify token OK?": {
+      "main": [
+        [
+          {
+            "node": "Send challenge (200)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject (403)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp messages (POST)": {
+      "main": [
+        [
+          {
+            "node": "Check signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check signature": {
+      "main": [
+        [
+          {
+            "node": "Signature valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature valid?": {
+      "main": [
+        [
+          {
+            "node": "Extract message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dropped: bad signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract message": {
+      "main": [
+        [
+          {
+            "node": "Only owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only owner": {
+      "main": [
+        [
+          {
+            "node": "Text message?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mark as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text message?": {
+      "main": [
+        [
+          {
+            "node": "Prepare text for ALFRED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Text only note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare text for ALFRED": {
+      "main": [
+        [
+          {
+            "node": "Decide route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide route": {
+      "main": [
+        [
+          {
+            "node": "Route to AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route to AI": {
+      "main": [
+        [
+          {
+            "node": "Ask Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask AI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask DeepSeek",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Gemini": {
+      "main": [
+        [
+          {
+            "node": "Format reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask AI": {
+      "main": [
+        [
+          {
+            "node": "Format reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask DeepSeek": {
+      "main": [
+        [
+          {
+            "node": "Format reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format reply": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text only note": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/New_York",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": [],
+  "staticData": null
+}

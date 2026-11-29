@@ -2,6 +2,13 @@
 
 One entry per saved workflow export, newest first. Dates come from the build notes and test logs; see the README for how this history was reconstructed.
 
+## 2026-11-29 - Text replies on WhatsApp (whatsapp-inbound-v2)
+
+- Connects the `routing-v1` rules to the WhatsApp flow. A text message is routed to Gemini, the X-topics model or DeepSeek, and the answer is sent back on WhatsApp.
+- Marks the incoming message as read.
+- Any message that is not text gets a short bilingual "text only for now" reply.
+- No retries and no loops: if sending fails, the run fails and shows in n8n's executions.
+
 ## 2026-11-29 - WhatsApp front door, receive only (whatsapp-inbound-v1)
 
 - Adds the WhatsApp Cloud API webhook: answers Meta's one-time verification request and receives messages.
