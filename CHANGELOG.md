@@ -2,6 +2,15 @@
 
 One entry per saved workflow export, newest first. Dates come from the build notes and test logs; see the README for how this history was reconstructed.
 
+## 2026-11-29 - First media step: receipt photos (whatsapp-inbound-v3-receipts-only)
+
+- Adds a "Message kind" step that sorts each message into text, receipt photo or PDF, a swipe-reply correction, or other.
+- A receipt photo or PDF is read by Gemini (never the cheapest model), saved to Drive and logged to a receipts sheet through an Apps Script web app. The owner gets a short confirmation.
+- Only the last four digits of a card are kept. Any run of 12 or more digits is replaced by `[removed]`.
+- Swipe-replying to a confirmation with a company word fixes the company in the log.
+- Voice notes and videos get a polite "not yet".
+- Superseded the same night by the Inbox design (v3).
+
 ## 2026-11-29 - Text replies on WhatsApp (whatsapp-inbound-v2)
 
 - Connects the `routing-v1` rules to the WhatsApp flow. A text message is routed to Gemini, the X-topics model or DeepSeek, and the answer is sent back on WhatsApp.
