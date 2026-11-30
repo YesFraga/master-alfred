@@ -2,6 +2,14 @@
 
 One entry per saved workflow export, newest first. Dates come from the build notes and test logs; see the README for how this history was reconstructed.
 
+## 2026-11-30 - Voice notes and receipt-year fix (whatsapp-inbound-v4)
+
+- New voice branch: get the audio, download it, send it to Gemini for a transcript, then run the transcript through exactly the same routing as a typed message.
+- Replies to voice notes start with "I heard: ..." (Spanish and English), so a bad transcript is obvious. Transcripts are never written to the Inbox or any file.
+- If a voice note cannot be read, the reply says to try again or type it, with a short reason to help debugging.
+- Receipt dates: Gemini is now told today's date. A date more than about 400 days old, or in the future, is corrected to the current year and the row notes say "year corrected".
+- 49 offline checks passed, including every year-correction case and the rule that voice and typed text take the same route.
+
 ## 2026-11-29 - The Inbox design (whatsapp-inbound-v3)
 
 - Redesign: instead of a receipts log, every photo or PDF becomes one row in a shared Inbox sheet, with the specialist bot that owns it. Each bot reads its own rows on its own schedule and keeps its own sheet. n8n never writes to the bots' sheets.
