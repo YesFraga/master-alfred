@@ -2,6 +2,17 @@
 
 One entry per saved workflow export, newest first. Dates come from the build notes and test logs; see the README for how this history was reconstructed.
 
+## 2026-11-29 - The Inbox design (whatsapp-inbound-v3)
+
+- Redesign: instead of a receipts log, every photo or PDF becomes one row in a shared Inbox sheet, with the specialist bot that owns it. Each bot reads its own rows on its own schedule and keeps its own sheet. n8n never writes to the bots' sheets.
+- Gemini now sorts documents into types (receipt, statement, job photo, property photo, equipment label, insurance paper, legal paper, tax form, resale item, idea, benefits letter, other) and the type plus the company decides the owner bot.
+- Files are saved only for the bots that need them, or when the caption says "guardar" or "save" ("no guardar" always wins). Tax forms are never kept.
+- Videos are saved only when the caption says "guardar".
+- Health papers stop before anything is downloaded or stored. The reply points the owner to the health bot in the app.
+- Duplicate protection: a fingerprint of vendor, date, total and last four digits, plus the WhatsApp message id and file hash.
+- Successful runs are no longer kept in n8n's history, for privacy. Failed runs are kept.
+- Tested locally against mocks of the Meta and model services: 31 of 31 checks passed.
+
 ## 2026-11-29 - First media step: receipt photos (whatsapp-inbound-v3-receipts-only)
 
 - Adds a "Message kind" step that sorts each message into text, receipt photo or PDF, a swipe-reply correction, or other.
