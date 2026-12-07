@@ -10,7 +10,7 @@ The first workflow that understands photos and PDFs. A receipt photo is read by 
 
 | Group | Nodes | What happens |
 |---|---|---|
-| Front door and text | As in [v2](whatsapp-inbound-v2.md) | Unchanged. |
+| Front door and text | As in [v2](whatsapp-inbound-v2.md) | Unchanged, including Ask Gemini, Ask AI and Ask DeepSeek. |
 | Sort | Message kind, Which kind? | Splits text, receipt photo or PDF, swipe-reply fix, and everything else. |
 | Fetch | Get media URL, Download receipt, Receipt to base64 | Gets the file from Meta and prepares it for the model. |
 | Read | Build receipt request, Read receipt (Gemini), Parse receipt | Gemini only, never the cheapest model. The result is cleaned: card numbers cut to the last four digits, any run of 12 or more digits replaced. |

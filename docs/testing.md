@@ -1,6 +1,6 @@
 # Testing
 
-How each workflow was tested before it went live. Test results are quoted from the build's own test logs. Nothing here was run against real customer data.
+How each workflow was tested before it went live. The results below are quoted from internal test logs written when the versions were built. **The test scripts and fixtures are not in this repository, so these counts cannot be re-run or audited from the public copy.** Nothing here was run against real customer data.
 
 ## Approach
 
@@ -30,4 +30,4 @@ Real keys and real numbers are never used in steps 1 to 3.
 ## Gaps
 
 - No automated test suite runs on every change yet. Tests were run by hand against the version being built. A repeatable test harness is on the [roadmap](roadmap.md).
-- Test fixtures are not included in this repository because some contain real-world example documents.
+- Test scripts and fixtures are not in this repository (some fixtures contained real-world example documents). Treat the pass counts as a record of work, not as evidence you can reproduce here.

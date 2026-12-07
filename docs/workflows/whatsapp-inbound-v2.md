@@ -14,7 +14,7 @@ Plugs the [routing rules](../how-routing-works.md) into the WhatsApp flow. A typ
 | Read receipt | Mark as read | Tells WhatsApp the message was seen. |
 | Is it text? | Text message? | Text continues; anything else goes to "Text only note". |
 | Route | Prepare text for ALFRED, Decide route, Route to AI | Same rule set as the chat-only workflow. |
-| Answer | Ask Gemini, Ask DeepSeek and the X-topics model, Format reply | One model answers; the reply is tagged with the model and the reason. |
+| Answer | Ask Gemini, Ask AI, Ask DeepSeek, Format reply | One model answers; the reply is tagged with the model and the reason. **Ask AI** calls the X-topics model. |
 | Send | Send WhatsApp reply | Posts the answer back through the Cloud API. |
 | Everything else | Text only note | A short bilingual "text only for now" reply. |
 

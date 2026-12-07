@@ -2,6 +2,14 @@
 
 One entry per saved workflow export, newest first. Dates come from the build notes and test logs; see the README for how this history was reconstructed.
 
+## 2026-12-06 - Tighten docs for a skeptical read
+
+- Added a "How to evaluate this repo" section to the README: what a reader can check in the JSON (node counts, connections, changelog) and what cannot be verified from this tree (production status, test scripts, backups, specialist assistants, any time or money figures).
+- Cut or qualified claims that were broader than the exports: third-party services are named as such; email ingest is not in this repo; the daily profit-and-loss report is outside these workflows; test pass counts are pointed at [testing](docs/testing.md) as unreproducible from the public copy.
+- Named the **Ask AI** node in the workflow guides (it is the X-topics model call). Explained redactions in plain terms: prompts and keyword lists were removed to protect the business; structure is intact.
+- Clarified the reconstructed history, including that two later commits are empty in this rewritten history because redaction was applied from the first export onward.
+
+
 ## 2026-12-06 - Documentation set and competitor-safe redaction
 
 - Added a docs folder: architecture with a full-stack diagram, how routing works, a guide to every workflow export, security and privacy, backup approach, operations runbook, testing, design decisions, a case study, the dedicated agent server (in progress) and a roadmap.

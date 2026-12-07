@@ -19,11 +19,11 @@ The latest version in this repository. Notes record it as live on WhatsApp from 
 | Back to text | Voice to text, Heard it?, Voice not read, Add heard line | A clean transcript joins the normal text path. An unreadable one gets a "try again or type it" reply. |
 | Year check | inside Build media request and Media to Inbox row | Passes today's date to the model and post-checks the date it returns. |
 
-All other groups are unchanged from [v3](whatsapp-inbound-v3.md).
+All other groups are unchanged from [v3](whatsapp-inbound-v3.md), including Ask Gemini, Ask AI and Ask DeepSeek on the text path.
 
 ## Tested
 
-49 offline checks, plus a structure check of every node and connection and a syntax check of all 17 Code nodes. See [testing](../testing.md).
+The build notes record 49 offline checks, plus a structure check of every node and connection and a syntax check of all 17 Code nodes. The test script is not in this repository. See [testing](../testing.md).
 
 ## Undo
 

@@ -1,6 +1,6 @@
 # How routing works
 
-MASTER ALFRED answers questions by picking the AI model best suited to each message. The picking is done by a plain, readable, ordered rule list in one n8n Code node ("Decide route"). It is not a model deciding, so it is predictable, testable and free.
+MASTER ALFRED answers questions by sending each message to one of three models. The choice is made by an ordered rule list in one n8n Code node ("Decide route"), not by a model. That makes the path predictable and cheap to test. The exact keyword lists behind the rules are not in this public copy; the rule order and the node structure are.
 
 ## Why rules and not "let the AI choose"
 
