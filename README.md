@@ -1,4 +1,8 @@
 # MASTER ALFRED
+**Demo (2 min):**
+
+https://github.com/user-attachments/assets/bbbecd6e-be0b-4c81-879a-aae4b799fd02
+
 
 **A private AI back office, run from one WhatsApp number.**
 
