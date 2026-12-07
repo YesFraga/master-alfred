@@ -9,7 +9,7 @@ How MASTER ALFRED is watched, changed, recovered and kept honest. Written for th
 | Did a workflow run fail? | Failed runs are kept in n8n's execution list. The owner also sees a short failure message in the WhatsApp reply. Successful runs are not kept, by design. |
 | Did the model answer? | Every reply names the model and the reason. A model failure is stated, not hidden. |
 | Is the server healthy? | A scheduled weekly security check and audit reviews the server, accounts and the assistants' access. |
-| Did last night's backup run? | The nightly backup writes a log. A bad run is reviewed the next day. |
+| Did last night's backup run? | The nightly backup writes a log. |
 | Is the model gateway reachable? | A "hello" request through the gateway is part of the quarterly restore check. |
 
 Automated alerting on failed runs is on the [roadmap](roadmap.md).

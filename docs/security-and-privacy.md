@@ -52,9 +52,9 @@ This page describes how MASTER ALFRED is protected and how it limits what it kno
 
 | Area | Status |
 |---|---|
-| Per-model spend caps on the gateway | In progress |
+| Per-model spend caps on the gateway | Planned |
 | A hardened reverse proxy in front of the public endpoint | Planned, only if a second public endpoint is needed |
-| Prompt-injection testing of the dedicated agent server | Done as an evaluation step; see [the agent server](dedicated-agent-server.md) |
+| Prompt-injection test of the dedicated agent server | Scheduled as part of its evaluation; results are not published here. See [the agent server](dedicated-agent-server.md) |
 | Automated alerting when a workflow run fails | Planned. Today failures appear in the reply and in n8n's execution list |
 | Fallback model from a second provider | Planned, with the sensitive-topic rule still enforced |
 | Formal outside security review | Not done |

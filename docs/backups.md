@@ -13,7 +13,7 @@ Backups here follow one idea: a copy that lives only on the server is not a back
 
 | Layer | What it does | Status |
 |---|---|---|
-| Host server backups | The cloud host's own automated daily server backups, plus a one-off snapshot before any big change | In place |
+| Host server backups | The cloud host's own automated daily server backups, plus the practice of taking a one-off snapshot before any big change | In place |
 | Nightly local backup | A script on the server dumps the database, packs the configuration and keeps the last seven days | In place, runs every night |
 | Encrypted off-site copy | The same nightly run also sends a copy to a private storage bucket. Files are encrypted on the server before they leave it, so the bucket holds only scrambled names and contents. The bucket has a retention lock and uses an access key limited to that one bucket | In place |
 | Restore test | The off-site copy was pulled back, unlocked and checked. It passed on the day it was set up (the database came back with all of its tables) | Done once, 2026-11-23 |
