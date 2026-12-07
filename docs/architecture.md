@@ -15,7 +15,7 @@ flowchart TB
     Meta -->|"signed webhook"| Edge
 
     subgraph Server["Self-hosted cloud server: Docker, firewall, key-only logins"]
-        Edge["Single HTTPS entry point<br/>(webhook path only)"]
+        Edge["HTTPS endpoint for<br/>Meta webhook delivery"]
         N8N["n8n workflows<br/>1 check signature<br/>2 owner only<br/>3 sort message kind<br/>4 route or read"]
         PG[("Postgres<br/>n8n data, local only")]
         LLM["Model gateway (LiteLLM)<br/>aliases, no keys in workflows"]
