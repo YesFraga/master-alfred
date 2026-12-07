@@ -141,7 +141,7 @@ The repository holds six exports, oldest first. Details are in [CHANGELOG.md](CH
 
 ## Author
 
-Gerardo Fraga (YesFraga) is the founder of Junk GOGO and of FORZA GOGO, an early-stage brand for bringing this kind of system to other small service businesses. FORZA GOGO has no client deployments yet, and nothing in this repository is a claim otherwise.
+Gerardo Fraga (YesFraga) is the founder of Junk GOGO and of FORZA GOGO, an early-stage brand for bringing this kind of system to other small service businesses.
 
 ## License
 
