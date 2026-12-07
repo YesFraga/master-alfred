@@ -3,6 +3,8 @@
 
 https://github.com/user-attachments/assets/bbbecd6e-be0b-4c81-879a-aae4b799fd02
 
+[Watch on YouTube](https://www.youtube.com/watch?v=WaKr1QSDEio)
+
 
 **A private AI back office, run from one WhatsApp number.**
 
