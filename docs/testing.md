@@ -16,9 +16,9 @@ Real keys and real numbers are never used in steps 1 to 3.
 | Version | What was tested | Result |
 |---|---|---|
 | routing v1 | The exact "Decide route" Code node against 31 example messages in English and Spanish: sensitive topics, forced model prefixes, X topics, Google and voice topics, Meta topics and everyday questions. A sensitive topic must win even when another model is forced. | All 31 passed. |
-| inbound v1 | Verification handshake, bad and missing signatures, non-owner senders, delivery receipts. Phone test script for the live webhook. | Passed in the build. A separate results file was not kept. |
-| inbound v2 | Text routing through WhatsApp, "not text" fallback reply, mark-as-read. Phone test script. | Passed in the build. A separate results file was not kept. |
-| inbound v3 (receipts only) | Receipt photo to log row, card truncation, swipe-reply fix. | Replaced the same night by the Inbox design. |
+| inbound v1 | A written phone test script covering the verification handshake, signature handling, non-owner senders and delivery receipts. | Run by hand when the version went live. No separate results file was kept. |
+| inbound v2 | A written phone test script covering text routing through WhatsApp, the "text only" reply and mark-as-read. | Run by hand when the version went live. No separate results file was kept. |
+| inbound v3 (receipts only) | Built and tested the same night, then replaced by the Inbox design. | No separate results file was kept. |
 | inbound v3 | Local n8n with mocked Meta and model services. Photo and PDF classification across document types, owner assignment, file-keep rules (including "save" and "don't save" overrides), health papers stopping before download and storing nothing, long account numbers scrubbed, duplicate receipts and near-duplicates, a repeated delivery of the same message, a model outage, swipe-reply fixes, unsupported message types, and text routing unchanged from v2. | 31 of 31 passed. |
 | inbound v4 | Voice: audio detected as voice, request shape, download failure, unsupported or too-long audio, transcript routed exactly like the same typed text, "I heard" prefix for voice only, empty or no-speech results. Dates: today's date is supplied to the model, and a table of year-correction cases (old years, future dates, leap day, invalid dates, dates that should not change). Everything from v3 unchanged. Structure: JSON parses, all connections valid, 17 Code nodes pass a syntax check, no secrets or addresses in the public file. | 49 offline checks passed. |
 

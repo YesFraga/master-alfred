@@ -15,7 +15,7 @@ The decisions below shaped MASTER ALFRED. Each lists what was chosen, why, and w
 ## 3. A model gateway so models can be swapped
 
 **Decision.** n8n calls a model alias on one gateway.
-**Lesson.** A provider retired a model on the first day of testing. Because workflows used an alias, the fix was a single line in the gateway and a restart. The same design is why any single AI can be replaced.
+**Lesson.** A provider retired a model during the very first gateway test. Because workflows used an alias, the fix was a single line in the gateway and a restart. The same design is why any single AI can be replaced.
 
 ## 4. No silent fallback
 

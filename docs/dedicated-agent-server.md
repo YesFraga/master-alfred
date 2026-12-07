@@ -9,9 +9,11 @@ Alongside the main MASTER ALFRED server there is a second, separate machine that
 
 ## How it is isolated
 
+The setup follows a written lockdown checklist. Items below are the checklist's rules for this server.
+
 - It runs on its own server, separate from the main stack. Nothing it does can reach the main server's data.
 - Access is only from the owner's own devices over the private network. There is no public admin door and the host firewall allows only that private interface.
-- The agent runs in its own container as a non-root user. Its dashboard and API are meant to listen on the machine itself only.
+- The agent runs in its own container as a non-root user. Its dashboard and API listen on the machine itself only.
 - Only the owner may talk to it. Approval prompts stay on, scheduled jobs are set to deny, and secrets are redacted from output.
 - Only the tools needed for the test are enabled. Skills and plugins are reviewed like code before they are allowed to write.
 - Secrets live only in its own locked settings file, never in prompts, skills or configuration.
