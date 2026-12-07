@@ -2,6 +2,14 @@
 
 One entry per saved workflow export, newest first. Dates come from the build notes and test logs; see the README for how this history was reconstructed.
 
+## 2026-12-06 - Documentation set and competitor-safe redaction
+
+- Added a docs folder: architecture with a full-stack diagram, how routing works, a guide to every workflow export, security and privacy, backup approach, operations runbook, testing, design decisions, a case study, the dedicated agent server (in progress) and a roadmap.
+- Added a `.env.example` with placeholder names only, and an MIT license.
+- Rewrote the README opening in plain business terms and added a documentation index and status table.
+- Redacted system prompts, keyword and routing tables, and owner-mapping tables in all six workflow exports, replacing them with short `REDACTED` notes. Structure, node names and node connections are unchanged, and every Code node still passes a syntax check.
+- No new workflow export was added in this entry. The live n8n canvas could not be exported from the build environment; a versioned export of the current graph is on the roadmap.
+
 ## 2026-11-30 - Voice notes and receipt-year fix (whatsapp-inbound-v4)
 
 - New voice branch: get the audio, download it, send it to Gemini for a transcript, then run the transcript through exactly the same routing as a typed message.
