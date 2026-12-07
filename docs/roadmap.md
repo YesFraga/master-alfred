@@ -27,4 +27,4 @@ What is done, what is in progress and what is only planned. Nothing in "planned"
 - **Video understanding** beyond saving a clip on request.
 - **Longer caption instructions** acted on, with the owner's approval. Today they are logged for the assistant that owns the item.
 - **A hand-off between the agent server and the specialist assistants,** if the evaluation justifies it.
-- **A reusable template** so the same pattern can be set up for another small service business. Nothing is offered to outside clients yet.
+- **A reusable template** so the same pattern can be set up for another service business.

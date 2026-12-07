@@ -6,7 +6,7 @@ It is a single-company, single-owner story. It is not a claim about other busine
 
 ## The situation
 
-A small service business generates a steady stream of paperwork and photos:
+A service business generates a steady stream of paperwork and photos:
 
 - Fuel, dump-fee, toll and supply receipts, from the truck and from stores.
 - Photos of jobs, equipment labels and property work.
