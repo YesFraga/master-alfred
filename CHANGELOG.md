@@ -8,6 +8,7 @@ One entry per saved workflow export, newest first. Dates come from the build not
 - Added a `.env.example` with placeholder names only, and an MIT license.
 - Rewrote the README opening in plain business terms and added a documentation index and status table.
 - Redacted system prompts, keyword and routing tables, and owner-mapping tables in all six workflow exports, replacing them with short `REDACTED` notes. Structure, node names and node connections are unchanged, and every Code node still passes a syntax check.
+- Neutralized vendor wording in the public copy: the X-topics model node is named `Ask AI`, the forced prefix is `@ai`, and password-manager references no longer name a product.
 - No new workflow export was added in this entry. The live n8n canvas could not be exported from the build environment; a versioned export of the current graph is on the roadmap.
 
 ## 2026-11-30 - Voice notes and receipt-year fix (whatsapp-inbound-v4)
