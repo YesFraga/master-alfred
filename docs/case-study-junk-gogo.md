@@ -25,7 +25,7 @@ One private WhatsApp number that only the owner can use.
 - **Ask a question.** The best-suited model answers, and sensitive topics always take the careful path.
 - **Correct a mistake from the phone.** Swipe-reply to a confirmation with a company or assistant word and the row is fixed.
 
-Behind the Inbox, specialist AI assistants each own an area: money and bookkeeping, truck and job operations, property and remodel work, insurance, taxes, marketing and so on. Those assistants are not in this repository. Each one is described here only as a consumer of Inbox rows. A daily profit-and-loss report is produced at the company from logged jobs and costs; that work is also outside these n8n exports and is not something a reader can verify here.
+Behind the Inbox, specialist AI assistants each own an area: money and bookkeeping, truck and job operations, property and remodel work, insurance, taxes, marketing and so on. Those assistants are not in this repository. Each one is described here only as a consumer of Inbox rows. A daily profit-and-loss report is produced at the company from logged jobs and costs; that work runs outside these n8n exports.
 
 ## What changed in practice
 

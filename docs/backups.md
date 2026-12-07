@@ -21,7 +21,7 @@ Backups here follow one idea: a copy that lives only on the server is not a back
 | Written restore guide | A plain-English guide with no passwords in it, kept in the owner's own backup folder | In place |
 | Agent server data in the nightly backup | The dedicated agent server's data folder joins the same encrypted routine | Planned |
 
-## Honest limits
+## Next improvements
 
 - A restore test was passed once. It is not yet a routine, which is why quarterly tests are scheduled.
 - The off-site key can write. It is limited to one bucket and the bucket has a retention lock, so old copies cannot be deleted early, but a stricter upload-only key is a further improvement.

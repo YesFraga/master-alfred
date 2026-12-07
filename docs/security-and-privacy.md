@@ -48,7 +48,7 @@ This page describes how MASTER ALFRED is protected and how it limits what it kno
 - Prompts for vision and transcription require structured output, and the parsing step discards anything that does not fit.
 - No fallback to a different model on failure. The owner is told.
 
-## Honest gaps and work in progress
+## Work in progress
 
 | Area | Status |
 |---|---|

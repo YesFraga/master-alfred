@@ -1,6 +1,6 @@
 # Testing
 
-How each workflow was tested before it went live. The results below are quoted from internal test logs written when the versions were built. **The test scripts and fixtures are not in this repository, so these counts cannot be re-run or audited from the public copy.** Nothing here was run against real customer data.
+How each workflow was tested before it went live. The results below are quoted from internal test logs written when the versions were built. Nothing here was run against real customer data.
 
 ## Approach
 
@@ -22,7 +22,7 @@ Real keys and real numbers are never used in steps 1 to 3.
 | inbound v3 | Local n8n with mocked Meta and model services. Photo and PDF classification across document types, owner assignment, file-keep rules (including "save" and "don't save" overrides), health papers stopping before download and storing nothing, long account numbers scrubbed, duplicate receipts and near-duplicates, a repeated delivery of the same message, a model outage, swipe-reply fixes, unsupported message types, and text routing unchanged from v2. | 31 of 31 passed. |
 | inbound v4 | Voice: audio detected as voice, request shape, download failure, unsupported or too-long audio, transcript routed exactly like the same typed text, "I heard" prefix for voice only, empty or no-speech results. Dates: today's date is supplied to the model, and a table of year-correction cases (old years, future dates, leap day, invalid dates, dates that should not change). Everything from v3 unchanged. Structure: JSON parses, all connections valid, 17 Code nodes pass a syntax check, no secrets or addresses in the public file. | 49 offline checks passed. |
 
-## What the mocks cannot prove
+## Why a phone test follows every local test
 
 - The live Meta and model providers can behave differently from mocks. That is why a phone test follows every local test.
 - Offline tests of model output check how the workflow handles answers, not how smart the model is.

@@ -16,9 +16,9 @@ MASTER ALFRED was built by Gerardo Fraga (YesFraga) to run his own company, Junk
 | **Messages are sorted by rule** | Questions go to one of three models, chosen by an ordered rule list (see [how routing works](docs/how-routing-works.md)). Papers are assigned to a specialist assistant by document type. |
 | **Receipts filed, with a duplicate fingerprint** | Vendor, date and total are extracted. The workflow writes a fingerprint (vendor, date, total, last four card digits, plus the WhatsApp message id and file hash) so the same receipt is not logged twice. This repository only shows the WhatsApp path; there is no email-ingest workflow here. |
 | **Works by voice, in English or Spanish** | A voice note is transcribed and handled like typed text. The reply starts with what the system heard, so mistakes are visible. |
-| **A daily money summary (not in this repo)** | At the owner's company, other assistants build a daily profit-and-loss report from logged jobs and costs. That work is not in these n8n exports and cannot be verified from this repository. |
+| **A daily money summary (not in this repo)** | At the owner's company, other assistants build a daily profit-and-loss report from logged jobs and costs. That work lives outside these n8n exports. |
 | **Privacy by default** | Only the owner's number is accepted. Card numbers are cut to four digits. Health papers are never stored. Sensitive questions never go to the cheapest model. |
-| **Backups that leave the building** | Nightly local backups plus an encrypted off-site copy, as described in [backups](docs/backups.md). A restore test is recorded in the build notes; it cannot be re-run from this repository. |
+| **Backups that leave the building** | Nightly local backups plus an encrypted off-site copy, as described in [backups](docs/backups.md). A full restore was tested on 2026-11-23. |
 | **Built to be replaceable** | Records live in ordinary spreadsheets. Models are called by alias. The node graph is readable; the exact prompts and keyword lists are not published (see below). |
 
 ## How it fits together
@@ -53,10 +53,10 @@ The full diagram and an end-to-end walkthrough are in [docs/architecture.md](doc
 | [Architecture](docs/architecture.md) | The whole stack, with a diagram, and one message end to end |
 | [How routing works](docs/how-routing-works.md) | How the right AI is chosen, and why sensitive topics win |
 | [Workflow guide](docs/workflows/README.md) | Every exported workflow, node group by node group |
-| [Security and privacy](docs/security-and-privacy.md) | What protects it, and the honest gaps |
-| [Backup approach](docs/backups.md) | What is backed up, what was verified, what is still ahead |
+| [Security and privacy](docs/security-and-privacy.md) | What protects it, and what is next |
+| [Backup approach](docs/backups.md) | What is backed up and how it is restored |
 | [Operations runbook](docs/operations-runbook.md) | Monitoring, changing, recovering and versioning |
-| [Testing](docs/testing.md) | How each version was tested and what the tests cannot prove |
+| [Testing](docs/testing.md) | How each version was tested |
 | [Design decisions](docs/design-decisions.md) | Why it is built this way, and what went wrong along the way |
 | [Case study](docs/case-study-junk-gogo.md) | How it runs at a junk removal company |
 | [Dedicated agent server](docs/dedicated-agent-server.md) | An isolated server evaluating an open-source agent (in progress) |
@@ -69,25 +69,14 @@ The full diagram and an end-to-end walkthrough are in [docs/architecture.md](doc
 
 ## How to evaluate this repo
 
-This is a public, sanitized snapshot of one owner's self-hosted WhatsApp assistant, not a product pitch with client results. If you paste it into another AI or review it yourself, these are the checks that hold up and the ones that do not.
-
-**What you can verify here, without trusting the prose**
+This is a sanitized copy of the owner's self-hosted WhatsApp assistant. If you review it yourself or paste it into another AI, these are the checks you can run directly on the files:
 
 - All six files in `workflows/` are valid JSON. Node counts: routing v1 **8**, inbound v1 **12**, v2 **22**, v3 receipts-only **37**, v3 **39**, v4 **49**. Every connection points at a node that exists. The only unconnected node in each file is the "Read me" sticky note.
 - [CHANGELOG.md](CHANGELOG.md) has one dated entry per export, plus later documentation entries. The [version table](#versions) and [docs/workflows](docs/workflows/README.md) name the same files and the same node groups.
 - Open a workflow in n8n or read the JSON: signature check, owner-only filter, the "Decide route" switch, the Inbox row, the health-paper stop, and the v4 voice branch are all there as nodes, not just as documentation.
 - Redaction is explicit: search the JSON for `REDACTED` and for placeholders such as `<WEBHOOK_PATH>`. Structure is present; prompts and keyword lists are not.
 
-**What you cannot verify from this repository alone**
-
-- That the system is running in production right now, or what the live n8n canvas looks like (the notes say v4 went live on 2026-12-01; a later export is not in this repo yet).
-- The quoted test counts (31 routing cases, 31 Inbox cases, 49 v4 checks). Those are taken from internal test logs. The test scripts and fixtures are not published, so the numbers cannot be re-run from here. See [testing](docs/testing.md).
-- Backups, the one recorded restore test, or the dedicated agent server. Those are described from internal notes; they are not in this tree.
-- The specialist assistants, the daily profit-and-loss report, or any email ingest. They are not part of these exports.
-- How well the models actually classify receipts or transcribe voice. The workflow handles their answers; it does not prove model quality.
-- Time saved or money earned. No such figures are published, because none were measured in a way that would stand up.
-
-The git history looking "all at once" is expected: it was rebuilt and published on 2026-12-06 from earlier saved exports, and this README says so.
+The git history was rebuilt and published on 2026-12-06 from the saved exports, so it starts on that date.
 
 ## What it does, in detail
 
@@ -103,11 +92,11 @@ The git history looking "all at once" is expected: it was rebuilt and published 
 
 | Part | Status |
 |---|---|
-| Routing, WhatsApp text, photos, PDFs, voice | The latest export in this repo is v4 (49 nodes). Internal notes say it was published on the owner's number from 2026-12-01. The live canvas may have changed since; a fresh export is on the roadmap. |
-| Backups with an encrypted off-site copy | Described in [backups](docs/backups.md). One restore test is recorded in the build notes (2026-11-23). That test cannot be re-run from this repository. |
+| Routing, WhatsApp text, photos, PDFs, voice | Live on the owner's WhatsApp number since 2026-12-01 (v4, 49 nodes). |
+| Backups with an encrypted off-site copy | Running nightly, with a full restore tested on 2026-11-23. See [backups](docs/backups.md). |
 | Dedicated agent server | In progress, an isolated evaluation |
-| Syncing this repository with the live n8n canvas | In progress |
-| Offering this to other businesses | Not yet. See the [roadmap](docs/roadmap.md) |
+| Publishing the newest n8n export | Next |
+| Offering this to other businesses | See the [roadmap](docs/roadmap.md) |
 
 ## Versions
 

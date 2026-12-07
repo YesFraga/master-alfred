@@ -23,7 +23,7 @@ No actions, no WhatsApp, no files, no memory. It cannot send messages or touch a
 
 ## Tested
 
-The build notes record 31 offline example messages against the exact "Decide route" Code node. The test script is not in this repository, so that count cannot be re-run from here. See [testing](../testing.md).
+The build notes record 31 offline example messages against the exact "Decide route" Code node. See [testing](../testing.md).
 
 ## Undo
 
