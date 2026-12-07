@@ -1,6 +1,6 @@
 # MASTER ALFRED
 
-**A private AI back office for a service business, run from one WhatsApp number.**
+**A private AI back office, run from one WhatsApp number.**
 
 Message it a photo of a receipt, a voice note or a question. The workflows in this repository sort the message, file a row in ordinary spreadsheets, and send a reply. A person can open the sheet, see what happened, and take over.
 
@@ -8,7 +8,7 @@ The workflows run on a server the owner controls. WhatsApp delivery, the model p
 
 MASTER ALFRED was built by Gerardo Fraga (YesFraga) to run his own company, Junk GOGO, a junk removal business in Miami. This repository holds sanitized exports of its n8n workflows and the documentation behind them. Read the [case study](docs/case-study-junk-gogo.md) for how it is used in practice.
 
-## What it does for a service business
+## What it does for the business
 
 | For the owner | How |
 |---|---|
@@ -130,7 +130,7 @@ The repository holds six exports, oldest first. Details are in [CHANGELOG.md](CH
 
 ## Author
 
-Gerardo Fraga (YesFraga) is the founder of Junk GOGO and of FORZA GOGO, built to bring this kind of system to other service businesses.
+Gerardo Fraga (YesFraga) is the founder of Junk GOGO and of FORZA GOGO, built to bring this kind of system to other businesses.
 
 ## License
 
